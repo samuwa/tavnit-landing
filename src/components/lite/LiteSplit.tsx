@@ -177,15 +177,17 @@ export default function LiteSplit({
   // Back from a sign-in round trip (or a reload).
   const autoDownload = useRef(false);
   useEffect(() => {
-    const stash = readStash<Stash>(STASH_KEY, toolId);
+    let authReturn = false;
     if (typeof window !== "undefined") {
       const u = new URL(window.location.href);
-      autoDownload.current = u.searchParams.get("auth") === "1" && stash !== null;
+      authReturn = u.searchParams.get("auth") === "1";
       if (u.searchParams.has("auth")) {
         u.searchParams.delete("auth");
         window.history.replaceState(null, "", u.pathname + (u.search || "") + u.hash);
       }
     }
+    const stash = readStash<Stash>(STASH_KEY, toolId, { fallback: authReturn });
+    if (authReturn) autoDownload.current = stash !== null;
     if (!stash) return;
     if (stash.splitId === SAMPLE) {
       const ctrlS = new AbortController();

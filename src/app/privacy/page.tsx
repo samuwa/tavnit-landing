@@ -270,13 +270,16 @@ export default function PrivacyPage() {
             <strong className="text-fg-2">Our ads.</strong> We advertise Tavnit on Google
             Search. If you reach tavnit.io by clicking one of our ads, the click identifier
             Google adds to the link (<code>gclid</code>, <code>gbraid</code> or{" "}
-            <code>wbraid</code>) and the campaign tags in it are kept in your browser for that
-            visit only (session storage, deleted when you close the tab; no cookie). If you
-            then request a demo, or sign in to download a result from one of our free tools,
-            they are stored with that request or download so we can tell Google Ads which
-            ads led to meetings and sign-ups. Our Google Ads account is linked to Google
-            Analytics only to count those requests and downloads. We do not use advertising cookies, remarketing or
-            personalised advertising on tavnit.io.
+            <code>wbraid</code>) and the campaign tags in it are kept in your browser for 90
+            days, in a first-party cookie and in local storage, so they are still there if
+            you confirm your email in another tab or come back later. That cookie is only
+            used to attribute a demo request or a free-tool download to the ad click. It is
+            not used for remarketing or personalised ads, and we do not set Google&rsquo;s
+            advertising cookies. If you then request a demo, or sign in to download a result
+            from one of our free tools, the click identifier is stored with that request or
+            download so we can tell Google Ads which ads led to meetings and sign-ups. Our
+            Google Ads account is linked to Google Analytics only to count those requests
+            and downloads.
           </p>
           <p>
             You can change your mind at any time via <em>Cookie settings</em> in the footer

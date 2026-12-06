@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "check:attribution": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types scripts/attribution-check.mts",
     "export:ads-offline": "node scripts/export-ads-offline-conversions.mjs"
   },
   "dependencies": {

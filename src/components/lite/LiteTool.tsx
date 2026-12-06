@@ -67,10 +67,12 @@ const MAX_WAIT_MS = 4 * 60 * 1000;
 const SUMMABLE = /total|importe|monto|subtotal|amount|cantidad|qty|quantity|impuesto|tax|itbms|iva|neto|bruto|descuento|discount/i;
 
 /**
- * The current run, remembered in this tab so a full-page round trip
- * (Google sign-in, the email confirmation link, a reload) comes back to
- * the same result instead of an empty tool. Session-scoped and short-lived;
- * the rows themselves are re-fetched, never stored.
+ * The current run, remembered so a full-page round trip (Google sign-in,
+ * the email confirmation link, a reload) comes back to the same result
+ * instead of an empty tool. Google returns in this tab; the confirmation
+ * link usually opens a new one, which does not share sessionStorage, so a
+ * second copy lives in localStorage and is read only on that return
+ * (`fallback`). Short-lived; the rows themselves are re-fetched, never stored.
  */
 const STASH_KEY = "tavnit_lite_run";
 const STASH_TTL_MS = 24 * 60 * 60 * 1000;
@@ -83,28 +85,58 @@ interface Stash {
   /** Columns the visitor had removed, so the round trip keeps them removed. */
   hidden?: string[];
 }
-function readStash(toolId: string): Stash | null {
+function readStashFrom(store: Storage, toolId: string): Stash | null {
+  const raw = store.getItem(STASH_KEY);
+  if (!raw) return null;
+  const v = JSON.parse(raw) as Stash;
+  if (v.toolId !== toolId || typeof v.runId !== "string") return null;
+  if (Date.now() - v.savedAt > STASH_TTL_MS) return null;
+  return v;
+}
+function readStash(toolId: string, opts?: { fallback?: boolean }): Stash | null {
   try {
-    const raw = sessionStorage.getItem(STASH_KEY);
-    if (!raw) return null;
-    const v = JSON.parse(raw) as Stash;
-    if (v.toolId !== toolId || typeof v.runId !== "string") return null;
-    if (Date.now() - v.savedAt > STASH_TTL_MS) return null;
-    return v;
+    const session = readStashFrom(sessionStorage, toolId);
+    if (session || !opts?.fallback) return session;
+  } catch {
+    if (!opts?.fallback) return null;
+  }
+  try {
+    const local = readStashFrom(localStorage, toolId);
+    // So a second pass of the effect — the auth param is already gone —
+    // still finds the run in this tab.
+    if (local) {
+      try {
+        sessionStorage.setItem(STASH_KEY, JSON.stringify(local));
+      } catch {
+        // This pass still returns the local copy.
+      }
+    }
+    return local;
   } catch {
     return null;
   }
 }
 function writeStash(v: Omit<Stash, "savedAt">) {
+  const json = JSON.stringify({ ...v, savedAt: Date.now() });
   try {
-    sessionStorage.setItem(STASH_KEY, JSON.stringify({ ...v, savedAt: Date.now() }));
+    sessionStorage.setItem(STASH_KEY, json);
   } catch {
-    // Private mode or blocked storage: the round trip just loses the result.
+    // Private mode or blocked storage: the local copy may still survive.
+  }
+  try {
+    localStorage.setItem(STASH_KEY, json);
+  } catch {
+    // The session copy still covers a reload of this tab.
   }
 }
 function clearStash() {
   try {
     sessionStorage.removeItem(STASH_KEY);
+  } catch {
+    // ignore
+  }
+  try {
+    localStorage.removeItem(STASH_KEY);
   } catch {
     // ignore
   }
@@ -342,9 +374,12 @@ export default function LiteTool({
     // A tool that mounts with a document to run starts fresh: an older
     // result of this tool is not what the visitor is waiting for.
     if (autoStartFile) return;
-    const stash = readStash(toolId);
     const url = new URL(window.location.href);
-    if (url.searchParams.has("auth")) {
+    const authReturn = url.searchParams.has("auth");
+    // New tab from the confirmation link: sessionStorage is empty, the
+    // local copy is the one written before leaving.
+    const stash = readStash(toolId, { fallback: authReturn });
+    if (authReturn) {
       autoDownload.current = stash !== null;
       url.searchParams.delete("auth");
       window.history.replaceState(null, "", url.pathname + url.search + url.hash);

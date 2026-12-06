@@ -9,9 +9,11 @@
  * Consent Mode v2: every storage type starts `denied`. GA still receives
  * cookieless pings (used for modelling) until the visitor accepts the cookie
  * banner, at which point analytics storage flips to `granted`. Advertising
- * storage stays denied forever: the banner promises no advertising cookies.
+ * storage stays denied forever: the banner promises no remarketing cookies.
  * We do run Google Ads (for Tavnit, not on this site); ad clicks are tied to
- * demo requests through src/lib/attribution.ts instead, with no cookie.
+ * demo requests and free-tool downloads through src/lib/attribution.ts, which
+ * keeps the click id in our own first-party cookie. That is not a Google
+ * advertising cookie: ad_storage stays denied, and we do not set `_gcl_*`.
  *
  * The consent key is deliberately the same name and shape as the one the demo
  * uses (`tavnit_consent`), so the two sites make the same decision visible.

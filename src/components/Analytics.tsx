@@ -38,7 +38,7 @@ gtag('config','${GA_ID}',{anonymize_ip:true,linker:{domains:['tavnit.io','demo.t
 const BANNER_COPY = {
   en: {
     title: "Cookies on tavnit.io",
-    body: "We use Google Analytics to understand which pages and features are useful. It only runs if you accept. No advertising cookies, ever.",
+    body: "We use Google Analytics to understand which pages and features are useful. It only runs if you accept. We don't use cookies to remarket or personalise ads.",
     privacy: "Privacy policy",
     decline: "Decline",
     accept: "Accept",
@@ -46,7 +46,7 @@ const BANNER_COPY = {
   },
   es: {
     title: "Cookies en tavnit.io",
-    body: "Usamos Google Analytics para saber qué páginas y funciones son útiles. Solo se activa si aceptas. Nunca cookies de publicidad.",
+    body: "Usamos Google Analytics para saber qué páginas y funciones son útiles. Solo se activa si aceptas. No usamos cookies para remarketing ni anuncios personalizados.",
     privacy: "Política de privacidad",
     decline: "Rechazar",
     accept: "Aceptar",
