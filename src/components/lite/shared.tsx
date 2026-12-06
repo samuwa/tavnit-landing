@@ -211,28 +211,69 @@ export function useTurnstile(siteKey: string | null, locale: Locale) {
 
 const STASH_TTL_MS = 24 * 60 * 60 * 1000;
 
-export function readStash<T extends { toolId: string; savedAt: number }>(key: string, toolId: string): T | null {
+/**
+ * The run id has to outlive the tab. Google sign-in comes back in the same
+ * tab, but the email confirmation link usually opens a new one, and a new
+ * tab does not share sessionStorage. The copy in localStorage is read only
+ * on that return (`fallback`), so a fresh visit still starts empty.
+ */
+function readStashFrom<T extends { toolId: string; savedAt: number }>(store: Storage, key: string, toolId: string): T | null {
+  const raw = store.getItem(key);
+  if (!raw) return null;
+  const v = JSON.parse(raw) as T;
+  if (v.toolId !== toolId || typeof v.savedAt !== "number") return null;
+  if (Date.now() - v.savedAt > STASH_TTL_MS) return null;
+  return v;
+}
+
+export function readStash<T extends { toolId: string; savedAt: number }>(
+  key: string,
+  toolId: string,
+  opts?: { fallback?: boolean },
+): T | null {
   try {
-    const raw = sessionStorage.getItem(key);
-    if (!raw) return null;
-    const v = JSON.parse(raw) as T;
-    if (v.toolId !== toolId || typeof v.savedAt !== "number") return null;
-    if (Date.now() - v.savedAt > STASH_TTL_MS) return null;
-    return v;
+    const session = readStashFrom<T>(sessionStorage, key, toolId);
+    if (session || !opts?.fallback) return session;
+  } catch {
+    if (!opts?.fallback) return null;
+  }
+  try {
+    const local = readStashFrom<T>(localStorage, key, toolId);
+    // So a second pass of the effect — the auth param is already gone —
+    // still finds the run in this tab.
+    if (local) {
+      try {
+        sessionStorage.setItem(key, JSON.stringify(local));
+      } catch {
+        // This pass still returns the local copy.
+      }
+    }
+    return local;
   } catch {
     return null;
   }
 }
 export function writeStash(key: string, v: Record<string, unknown>) {
+  const json = JSON.stringify({ ...v, savedAt: Date.now() });
   try {
-    sessionStorage.setItem(key, JSON.stringify({ ...v, savedAt: Date.now() }));
+    sessionStorage.setItem(key, json);
   } catch {
-    // Private mode or blocked storage: the round trip just loses the result.
+    // Private mode or blocked storage: the local copy may still survive.
+  }
+  try {
+    localStorage.setItem(key, json);
+  } catch {
+    // The session copy still covers a reload of this tab.
   }
 }
 export function clearStash(key: string) {
   try {
     sessionStorage.removeItem(key);
+  } catch {
+    // ignore
+  }
+  try {
+    localStorage.removeItem(key);
   } catch {
     // ignore
   }

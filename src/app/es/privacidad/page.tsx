@@ -292,13 +292,16 @@ export default function SpanishPrivacyPage() {
             Búsqueda de Google. Si llegas a tavnit.io desde uno de nuestros anuncios, el
             identificador de clic que Google añade al enlace (<code>gclid</code>,{" "}
             <code>gbraid</code> o <code>wbraid</code>) y las etiquetas de campaña se guardan en
-            tu navegador solo durante esa visita (almacenamiento de sesión, se borra al cerrar la
-            pestaña; sin cookies). Si después pides una demostración, o inicias sesión para
-            descargar un resultado de una de nuestras herramientas gratuitas, se guardan con esa
-            solicitud o descarga para que podamos indicarle a Google Ads qué anuncios llevaron a
-            reuniones y registros. Nuestra cuenta de Google Ads está vinculada a Google Analytics
-            solo para contar esas solicitudes y descargas. No usamos cookies de publicidad, remarketing ni publicidad personalizada
-            en tavnit.io.
+            tu navegador durante 90 días, en una cookie de primera parte y en almacenamiento
+            local, para que sigan ahí si confirmas el correo en otra pestaña o vuelves más
+            tarde. Esa cookie solo sirve para atribuir una solicitud de demostración o una
+            descarga de una herramienta gratuita al clic del anuncio. No se usa para
+            remarketing ni para anuncios personalizados, y no colocamos las cookies de
+            publicidad de Google. Si después pides una demostración, o inicias sesión para
+            descargar un resultado de una de nuestras herramientas gratuitas, el identificador
+            se guarda con esa solicitud o descarga para que podamos indicarle a Google Ads qué
+            anuncios llevaron a reuniones y registros. Nuestra cuenta de Google Ads está
+            vinculada a Google Analytics solo para contar esas solicitudes y descargas.
           </p>
           <p>
             Puedes cambiar de opinión en cualquier momento desde{" "}
